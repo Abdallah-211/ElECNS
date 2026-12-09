@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ELECNS</title>
+
+<!-- ====== الإعداد: عدّل السطرين التاليين فقط ====== -->
+<script>
+  // لينك التطبيق (Apps Script /exec)
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwn2bSmW1Ef_wnab6vmvRYlfSaqyPZnlKepmMQsqORhd5sHxgaxkK9oHFSJobPn0Z45_g/exec';
+  // 'iframe' = عرض التطبيق داخل الصفحة | 'redirect' = تحويل مباشر (إذا تكرر طلب تسجيل الدخول كل مرة)
+  var MODE = 'iframe';
+</script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#414042">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ELECNS">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #414042; overflow: hidden; }
+
+  /* شاشة البداية */
+  #splash {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: #414042; color: #fff; transition: opacity .35s ease; z-index: 3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #splash img { width: 96px; height: 96px; border-radius: 22px; display: block; }
+  #splash .name { font-size: 20px; font-weight: 700; letter-spacing: 3px; }
+  #splash .spin {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, .25); border-top-color: #EF6A29;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #splash.gone { opacity: 0; pointer-events: none; }
+
+  /* إطار التطبيق */
+  #frame { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; bottom: 0; display: none; }
+  #frame.on { display: block; }
+  #app { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+
+  /* في حال عدم تحميل الإطار */
+  #fallback {
+    position: fixed; inset: 0; display: none; flex-direction: column; gap: 14px;
+    align-items: center; justify-content: center; padding: 24px; text-align: center;
+    background: #414042; color: #fff; z-index: 4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #fallback.on { display: flex; }
+  #fallback a {
+    display: inline-block; background: #EF6A29; color: #fff; text-decoration: none;
+    padding: 14px 26px; border-radius: 10px; font-size: 17px; font-weight: 700;
+  }
+  #fallback p { font-size: 14px; opacity: .8; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img src="icon-192.png" alt="ELECNS">
+  <div class="name">ELECNS</div>
+  <div class="spin" id="spin"></div>
+</div>
+
+<div id="frame"><iframe id="app" title="ELECNS" allow="geolocation; microphone; camera"></iframe></div>
+
+<div id="fallback">
+  <p>لم يُفتح التطبيق داخل الصفحة.</p>
+  <a id="direct" href="#" target="_top">افتح التطبيق مباشرة</a>
+</div>
+
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  var frameBox = document.getElementById('frame');
+  var frame = document.getElementById('app');
+  var fallback = document.getElementById('fallback');
+  var direct = document.getElementById('direct');
+
+  direct.href = APP_URL;
+
+  if (MODE === 'redirect') { location.replace(APP_URL); return; }
+
+  var shown = false;
+  function showApp() {
+    if (shown) return;
+    shown = true;
+    frameBox.classList.add('on');
+    splash.classList.add('gone');
+    setTimeout(function () { splash.style.display = 'none'; }, 400);
+  }
+
+  frame.addEventListener('load', showApp);
+  frame.src = APP_URL;
+
+  // إذا لم يكتمل التحميل في 7 ثوانٍ: نعرض زر الفتح المباشر
+  setTimeout(function () {
+    if (shown) return;
+    fallback.classList.add('on');
+    splash.style.display = 'none';
+  }, 7000);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
